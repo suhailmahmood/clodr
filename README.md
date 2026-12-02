@@ -36,6 +36,7 @@ The menu opens on a **Search** field under the workspace path. Type to filter (c
 |---|---|---|
 | `Enter` | list | Open the project's [session list](#session-list). With no session, starts a new one. |
 | `Ctrl+Enter` or `n` | list | Start a new session (`claude`). `Ctrl+Enter` needs a terminal that tells it from `Enter`; `n` always works. |
+| `m` | list | Move the project to another location (a full path, or just a new name to rename it in place). Its folder and all its Claude sessions move together, so `claude --resume` keeps working. Asks `[y/N]` first; refused while Claude is running. A `.bak` of `~/.claude.json` and `history.jsonl` is kept first. Across drives the folder is copied, then the original deleted. |
 | `e` | list | Explore: open the folder in the file manager (nothing listed: the workspace). |
 | `d` | list | Delete the folder and its Claude sessions after a red `[y/N]` (only `y` confirms). |
 | `Ctrl+N` | search / list | New project: asks for a name, creates that folder in the current workspace, offers `git init`, then starts Claude. `Esc` at the name prompt goes back. |
@@ -93,4 +94,4 @@ Headless: a scripted terminal feeds keys to the real screens and frames are asse
 
 ## Code
 
-`bin/clodr.js` (CLI), `src/` (core: config, sessions, cleanup categories), `src/ui/` (screens and shared drawing helpers), `test/`.
+`bin/clodr.js` (CLI), `src/` (core: config, sessions, cleanup categories, move), `src/ui/` (screens and shared drawing helpers), `test/`.

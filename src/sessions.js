@@ -149,7 +149,7 @@ function activity(dir) {
 
 // Real folder of a session dir: the "cwd" in its transcripts (the dir name encoding is lossy).
 // It is not on the first line, so look at the first few.
-function sessionCwd(projDir) {
+export function sessionCwd(projDir) {
   for (const { file } of transcripts(projDir)) {
     let head;
     try { [head] = readParts(file, [0, 256 * 1024]); } catch { continue; }

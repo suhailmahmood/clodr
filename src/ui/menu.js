@@ -3,6 +3,7 @@ import { getConfig, saveConfig, wsName, nestedIn, ELSE } from '../config.js';
 import { projectDir, relPath, pathKey } from '../paths.js';
 import { TAGLINE } from '../text.js';
 import { globalFolders, workspaceFolders, outsideFolders, sessionCount, removeFolder, removeSessions } from '../sessions.js';
+import { planMove, executeMove } from '../move.js';
 import { openFolder as defaultOpen } from '../open.js';
 import { T, RESET, header, hintLine, rowNumber, fit, step, paint, confirm, readLine } from './common.js';
 import { renderTabs } from './tabs.js';
@@ -13,7 +14,7 @@ const PLACEHOLDER = 'type to search...';
 
 // Two hint lines: what acts on a project (search focus types, list focus runs one-key actions), then navigation.
 const HINT_SEARCH = 'Type to search | Esc clear | ↓ choose a project';
-const HINT_LIST = 'Enter continue | n new session | e explore | d delete';
+const HINT_LIST = 'Enter continue | n new session | m move | e explore | d delete';
 const HINT_NAV = '←/→ tab | ↑/↓ move | ^N new project | ^S settings | ^C quit | ● = has session(s)';
 
 /**
@@ -140,6 +141,27 @@ export async function selectEntry(term, { workspaces, view = '', status: initial
     if (gone) prune(it);
   };
 
+  // Moves the project folder with its sessions. Reloads the lists and lands on the project's new row.
+  const doMove = async () => {
+    const it = items[cur];
+    const t = await readLine(term, footerRow, `Move '${it.leaf || it.name}' to (path or new name, Esc to cancel)`);
+    if (!t || !t.trim()) return;
+    const plan = planMove(it.path, t);
+    if (plan.error) { status = plan.error; return; }
+    if (!(await confirm(term, footerRow, `Move to ${plan.to}? [y/N] `))) return;
+    const progress = (text) => { term.cursor(footerRow); term.write(`${T.yellow}${fit(text, term.width - 1).padEnd(term.width - 1)}${RESET}`); };
+    progress('Moving... (a big folder across drives can take a while)');
+    const res = executeMove(plan, progress);
+    status = res.error || (res.failures.length ? `Moved, but ${res.failures.join('; ')}` : `Moved. ${plan.sessions} Claude session(s) followed`);
+    if (res.error) return;
+    for (const k of Object.keys(cache)) delete cache[k];
+    all = null;
+    load();
+    const at = items.findIndex((i) => pathKey(i.path) === pathKey(plan.to));
+    if (at >= 0) { focus = 'list'; cur = at; }
+    else if (!res.failures.length) status = `Moved to ${plan.to}. It is not listed in this tab.`;
+  };
+
   draw();
   for (;;) {
     const k = await term.readKey(focus === 'search' ? { ...LIVE, timeout: BLINK_MS } : LIVE);
@@ -148,6 +170,7 @@ export async function selectEntry(term, { workspaces, view = '', status: initial
     status = '';
     const last = Math.max(0, items.length - 1);
     let wantDelete = false;
+    let wantMove = false;
     let wantNew = false;
     const inList = focus === 'list';
     const c = k.name === 'char' && inList ? k.ch.toLowerCase() : '';
@@ -184,6 +207,7 @@ export async function selectEntry(term, { workspaces, view = '', status: initial
       case 'char': case 'space':
         if (!inList) { query += k.ch; refilter(); }
         else if (c === 'd') wantDelete = true;
+        else if (c === 'm') wantMove = true;
         else if (c === 'n') { if (items.length) return pick('new'); }
         else if (c === 'e') { if (items.length || ws()) openFolder(items.length ? items[cur].path : ws().path); }   // nothing listed: workspace
         else if (c === 's') return settings();
@@ -196,6 +220,7 @@ export async function selectEntry(term, { workspaces, view = '', status: initial
       if (t && t.trim()) return { kind: 'new', name: t, root: ws().path };
     }
     if (wantDelete && items.length) await doDelete();
+    if (wantMove && items.length) await doMove();
     draw();                          // re-derives page size, cursor/scroll clamps and the footer row from the new state
   }
 }

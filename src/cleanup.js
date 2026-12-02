@@ -192,7 +192,7 @@ export async function planOrphans(orphans) {
 
 // ---- categories ----
 
-function backupFile(file) {
+export function backupFile(file) {
   try { fs.copyFileSync(file, `${file}.bak`); } catch (e) { if (e.code !== 'ENOENT') throw e; }
 }
 
