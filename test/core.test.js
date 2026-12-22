@@ -2,6 +2,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { sandbox, addSession, mkdirs } from './helpers.js';
 import { kebabName, formatSize, TAGLINE } from '../src/text.js';
 import { relPath, pathKey, encodeDir, expandPath } from '../src/paths.js';
@@ -173,7 +174,7 @@ test('removeFolder refuses to delete a folder that holds a workspace', () => {
 });
 
 test('package.json and README carry the tagline', () => {
-  const root = path.join(import.meta.dirname, '..');
+  const root = fileURLToPath(new URL('..', import.meta.url));
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).description, TAGLINE);
   assert.ok(fs.readFileSync(path.join(root, 'README.md'), 'utf8').includes(`${TAGLINE}.`));
 });
