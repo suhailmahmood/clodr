@@ -1,6 +1,6 @@
 // Claude API list prices in USD per million tokens, from https://platform.claude.com/docs/en/about-claude/pricing.
 // PRICED_AS_OF is the date of the latest price change in this table; update both together.
-export const PRICED_AS_OF = new Date(2026, 10, 9);
+export const PRICED_AS_OF = new Date(2026, 11, 21);
 
 // [input, 5m cache write, 1h cache write, cache read, output]
 const P = (input, write5m, write1h, read, output) => ({ input, write5m, write1h, read, output });
@@ -8,8 +8,10 @@ const P = (input, write5m, write1h, read, output) => ({ input, write5m, write1h,
 const FABLE_5_2 = P(8, 10, 16, 0.2, 40);
 const FABLE_5_1 = P(10, 12.5, 20, 0.25, 50);
 const FABLE_5 = P(10, 12.5, 20, 1, 50);
+const OPUS_5_5 = P(4, 5, 8, 0.2, 20);
 const OPUS_4_5 = P(5, 6.25, 10, 0.5, 25);
 const OPUS_4 = P(15, 18.75, 30, 1.5, 75);
+const SONNET_5_5 = P(2, 2.5, 4, 0.1, 10);
 const SONNET_4 = P(3, 3.75, 6, 0.3, 15);
 
 // Keyed by "<family>-<major>[-<minor>]" as it appears in the model id.
@@ -17,10 +19,10 @@ const PRICES = {
   'fable-5-2': FABLE_5_2, 'mythos-5-2': FABLE_5_2,
   'fable-5-1': FABLE_5_1, 'mythos-5-1': FABLE_5_1,
   'fable-5': FABLE_5, 'mythos-5': FABLE_5,
-  'opus-5-5': P(4, 5, 8, 0.2, 20),
+  'opus-5-6': OPUS_5_5, 'opus-5-5': OPUS_5_5,
   'opus-5': OPUS_4_5, 'opus-4-8': OPUS_4_5, 'opus-4-7': OPUS_4_5, 'opus-4-6': OPUS_4_5, 'opus-4-5': OPUS_4_5,
   'opus-4-1': OPUS_4, 'opus-4': OPUS_4,
-  'sonnet-5-5': P(2, 2.5, 4, 0.1, 10),
+  'sonnet-5-6': SONNET_5_5, 'sonnet-5-5': SONNET_5_5,
   'sonnet-5': P(2, 2.5, 4, 0.2, 10),
   'sonnet-4-6': SONNET_4, 'sonnet-4-5': SONNET_4, 'sonnet-4': SONNET_4,
   'haiku-5-5': P(0.1, 0.125, 0.2, 0.01, 0.5),

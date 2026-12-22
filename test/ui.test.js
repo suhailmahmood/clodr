@@ -250,7 +250,7 @@ test('resume screen: newest first, three rows each, Enter resumes, n starts new,
   assert.match(t.text, /2\. \(untitled\)/);
   assert.match(t.text, /3 days ago {4} · 3\.0 MB {3} · \$1,234\.57 · id-old/);
   assert.match(t.text, /Sessions in .*proj · \$1,234\.97 total/);
-  assert.match(t.text, /\^C quit[^\n]*\n[^\n]*Costs estimated using Claude API pricing from Nov 9, 2026/);   // note right under the hints
+  assert.match(t.text, /\^C quit[^\n]*\n[^\n]*Costs estimated using Claude API pricing from Dec 21, 2026/);   // note right under the hints
   assert.match(t.text, /↑\/↓ move \| Enter resume \| n new session \| e explore \| d delete \| Esc\/Bksp back \| \^C quit/);
   assert.equal(await show(fakeTerm().press('e', 'escape')), null);
   assert.deepEqual(opened, [proj]);

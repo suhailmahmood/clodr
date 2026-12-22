@@ -195,6 +195,8 @@ test('messageCost: cache tiers, long Haiku 5.5 prompts, fast mode, US-only infer
   const M = 1_000_000;
   const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
   near(messageCost('claude-opus-5-5', { input_tokens: M, output_tokens: M }), 4 + 20);
+  near(messageCost('claude-opus-5-6', { input_tokens: M, output_tokens: M }), 4 + 20);
+  near(messageCost('claude-sonnet-5-6', { input_tokens: M, output_tokens: M }), 2 + 10);
   near(messageCost('claude-opus-5-5', { cache_read_input_tokens: M, cache_creation_input_tokens: 2 * M, cache_creation: { ephemeral_5m_input_tokens: M, ephemeral_1h_input_tokens: M } }), 0.2 + 5 + 8);
   near(messageCost('claude-opus-5-5', { cache_creation_input_tokens: M }), 5);              // no split: 5-minute writes
   near(messageCost('claude-haiku-5-5', { input_tokens: 100_000, output_tokens: M }), 0.01 + 0.5);

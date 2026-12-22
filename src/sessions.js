@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { claudeDir, projectDir, pathKey, relPath, trimSep, isDir, driveAvailable } from './paths.js';
 import { configDir } from './config.js';
-import { messageCost } from './pricing.js';
+import { PRICED_AS_OF, messageCost } from './pricing.js';
 
 export const STATE = { OK: 'ok', GONE: 'gone', UNKNOWN: 'unknown', OFFLINE: 'offline' };
 
@@ -85,12 +85,16 @@ function transcriptCost(file) {
   return usd;
 }
 
-// Costs are kept in the config dir per transcript file, recomputed only when its size or time changes.
+// Costs are kept in the config dir per transcript file, recomputed only when its size or time, or the price table, changes.
 const costCacheFile = () => path.join(configDir(), 'costs.json');
 let costCache = null;                    // {files: {[file]: {size, mtimeMs, usd}}, dirty}
 
 function loadCostCache() {
-  try { costCache = { files: JSON.parse(fs.readFileSync(costCacheFile(), 'utf8')).files || {} }; } catch { costCache = { files: {} }; }
+  costCache = { files: {} };
+  try {
+    const saved = JSON.parse(fs.readFileSync(costCacheFile(), 'utf8'));
+    if (saved.pricedAsOf === PRICED_AS_OF.toDateString()) costCache.files = saved.files || {};
+  } catch { /* none yet, or unreadable: recompute */ }
 }
 
 function saveCostCache() {
@@ -98,7 +102,7 @@ function saveCostCache() {
   for (const f of Object.keys(costCache.files)) if (!fs.existsSync(f)) delete costCache.files[f];
   try {
     fs.mkdirSync(configDir(), { recursive: true });
-    fs.writeFileSync(costCacheFile(), JSON.stringify({ files: costCache.files }));
+    fs.writeFileSync(costCacheFile(), JSON.stringify({ pricedAsOf: PRICED_AS_OF.toDateString(), files: costCache.files }));
     costCache.dirty = false;
   } catch { /* cache only: recomputed next time */ }
 }
