@@ -5,12 +5,13 @@ import { kebabName } from './text.js';
 import { isDir } from './paths.js';
 import { listSessions } from './sessions.js';
 import { launchClaude } from './claude.js';
+import { currentShell, launchShell } from './shell.js';
 import { initGit } from './git.js';
 import { selectEntry } from './ui/menu.js';
 import { showSettings } from './ui/settings.js';
 import { showResume } from './ui/resume.js';
 import { createTerm } from './ui/term.js';
-import { askYesNo } from './ui/common.js';
+import { askYesNo, showBottom } from './ui/common.js';
 
 const resumeIn = (dir, id) => launchClaude(dir, ['--resume', id]);
 const newSessionIn = (dir) => launchClaude(dir);
@@ -41,8 +42,9 @@ async function runOutside(term, fn) {
 /**
  * Interactive menu loop; ^C exits from the terminal layer. Enter on a folder with sessions opens its session list;
  * after claude exits, that project's session list comes back (the menu if the project has no sessions).
+ * `t` opens a shell in the folder; when that shell exits, the page it was opened from comes back.
  */
-export async function runMenu(term = createTerm()) {
+export async function runMenu(term = createTerm(), { findShell = currentShell, openShell = launchShell } = {}) {
   getConfig();                                 // a config warning prints here, before the screen takes over
   term.start();
   term.enterScreen();                          // one alt screen for every page
@@ -50,6 +52,13 @@ export async function runMenu(term = createTerm()) {
   let listFor = null;                          // {dir, sessions?}: session list to show next, instead of the menu
   const memo = {};                             // menu row to come back to
   const run = async (dir, fn) => { status = await runOutside(term, fn); listFor = { dir }; };
+  const shellIn = async (dir) => {             // unlike runOutside, what the shell printed stays on the main screen
+    showBottom(term, 'Opening terminal...');
+    const shell = findShell();                 // slow on Windows: look it up while the menu still shows
+    term.exitScreen();
+    term.stop();
+    try { status = (await openShell(dir, shell)).error || ''; } finally { term.start(); term.enterScreen(); }
+  };
   try {
     for (;;) {
       if (listFor) {
@@ -58,7 +67,10 @@ export async function runMenu(term = createTerm()) {
         if (sessions.length) {
           const pick = await showResume(term, { dir, sessions, status });
           status = '';
-          if (pick) await run(dir, () => (pick.id ? resumeIn(dir, pick.id) : newSessionIn(dir)));
+          if (pick?.shell) {
+            await shellIn(dir);
+            listFor = { dir };
+          } else if (pick) await run(dir, () => (pick.id ? resumeIn(dir, pick.id) : newSessionIn(dir)));
           continue;                            // no pick (Esc/Bksp, or the last session deleted): the menu
         }
       }
@@ -70,6 +82,7 @@ export async function runMenu(term = createTerm()) {
       const sel = await selectEntry(term, { workspaces: cfg.workspaces, view: cfg.view, status, memo });
       status = '';
       if (sel.kind === 'settings') { await showSettings(term); continue; }
+      if (sel.kind === 'shell') { await shellIn(sel.path); continue; }
       if (sel.kind === 'new') {
         const p = await prepareProject(sel, term);
         if (p) {

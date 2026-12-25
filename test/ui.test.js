@@ -117,6 +117,22 @@ test('menu: e explores the selected folder', async () => {
   assert.deepEqual(opened, [path.join(sb.root, 'Alpha')]);
 });
 
+test('runMenu: t opens a shell in the folder; the menu or session list it came from is back afterwards', async () => {
+  const alpha = path.join(sb.root, 'Alpha');
+  const calls = [];
+  const opts = { findShell: () => 'mysh', openShell: async (...a) => { calls.push(a); return { code: 0 }; } };
+  const m = fakeTerm().type('Alpha').press('down', 't', 't');                 // same row again: the second t acts on it too
+  await assert.rejects(runMenu(m, opts), /ran out of keys/);
+  assert.match(m.last, /Search: Alpha/);
+  const l = fakeTerm().type('Alpha').press('down', 'enter', 't');
+  await assert.rejects(runMenu(l, opts), /ran out of keys/);
+  assert.match(l.last, /Sessions in .*Alpha/);
+  assert.deepEqual(calls, Array(3).fill([alpha, 'mysh']));
+  const t = fakeTerm().type('Alpha').press('down', 't');
+  await assert.rejects(runMenu(t, { ...opts, openShell: async () => ({ code: 1, error: 'mysh not found' }) }), /ran out of keys/);
+  assert.match(t.last, /mysh not found/);
+});
+
 test('menu: delete asks y/N, n keeps, y removes folder + sessions', async () => {
   const d = mkdirs(path.join(sb.root, 'Doomed'))[0];
   const pd = addSession(sb.claude, d, { ageH: 0 });
@@ -251,10 +267,11 @@ test('resume screen: newest first, three rows each, Enter resumes, n starts new,
   assert.match(t.text, /3 days ago {4} · 3\.0 MB {3} · \$1,234\.57 · id-old/);
   assert.match(t.text, /Sessions in .*proj · \$1,234\.97 total/);
   assert.match(t.text, /\^C quit[^\n]*\n[^\n]*Costs estimated using Claude API pricing from Dec 21, 2026/);   // note right under the hints
-  assert.match(t.text, /↑\/↓ move \| Enter resume \| n new session \| e explore \| d delete \| Esc\/Bksp back \| \^C quit/);
+  assert.match(t.text, /↑\/↓ move \| Enter resume \| n new session \| e explore \| t terminal \| d delete \| Esc back \| \^C quit/);
   assert.equal(await show(fakeTerm().press('e', 'escape')), null);
   assert.deepEqual(opened, [proj]);
   assert.deepEqual(await show(fakeTerm().press('n')), { id: null });
+  assert.deepEqual(await show(fakeTerm().press('t')), { shell: true });
   assert.equal(await show(fakeTerm().press('escape')), null);
   assert.equal(await show(fakeTerm().press('backspace')), null);
 });

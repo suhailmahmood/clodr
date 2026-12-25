@@ -3,8 +3,9 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { WIN } from './platform.js';
 
-// Finds an executable on PATH. On Windows tries the PATHEXT-style suffixes.
+// Finds an executable on PATH (a full path is taken as is). On Windows tries the PATHEXT-style suffixes.
 function which(cmd) {
+  if (path.isAbsolute(cmd)) return fs.lstatSync(cmd, { throwIfNoEntry: false }) ? cmd : null;   // lstat: stat fails on a Store app alias
   const exts = WIN ? ['.exe', '.cmd', '.bat', '.com'] : [''];
   for (const dir of (process.env.PATH || '').split(path.delimiter)) {
     if (!dir) continue;
@@ -19,7 +20,7 @@ function which(cmd) {
 // spawn args for cmd, or {error} when it cannot be run. .cmd/.bat shims need a shell (and our own quoting).
 function prepare(cmd, args) {
   const exe = which(cmd);
-  if (!exe) return { error: `${cmd} not found on PATH` };
+  if (!exe) return { error: `${cmd} not found${path.isAbsolute(cmd) ? '' : ' on PATH'}` };
   if (WIN && /\.(cmd|bat)$/i.test(exe)) {
     const bad = [exe, ...args].find((a) => /["%\r\n]/.test(a));
     if (bad) return { error: `Unsupported character in argument: ${bad}` };

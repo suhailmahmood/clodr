@@ -14,12 +14,12 @@ const PLACEHOLDER = 'type to search...';
 
 // Two hint lines: what acts on a project (search focus types, list focus runs one-key actions), then navigation.
 const HINT_SEARCH = 'Type to search | Esc clear | ↓ choose a project';
-const HINT_LIST = 'Enter continue | n new session | m move | e explore | d delete';
+const HINT_LIST = 'Enter continue | n new session | m move | e explore | t terminal | d delete';
 const HINT_NAV = '←/→ tab | ↑/↓ move | ^N new project | ^S settings | ^C quit | ● = has session(s)';
 
 /**
  * Main menu: one tab per workspace, then "Everything else".
- * Resolves to {kind:'folder',path,mode:'continue'|'new'} | {kind:'new',name,root} | {kind:'settings'}.
+ * Resolves to {kind:'folder',path,mode:'continue'|'new'} | {kind:'new',name,root} | {kind:'shell',path} | {kind:'settings'}.
  * `memo` carries the selected project and search text between calls: written when the menu is left, read to come back to the same row.
  * @param {object} term
  * @param {{workspaces:{path:string,name?:string}[], view?:string, status?:string, memo?:{path?:string,query?:string}, openFolder?:(p:string)=>void}} opts
@@ -210,6 +210,7 @@ export async function selectEntry(term, { workspaces, view = '', status: initial
         else if (c === 'm') wantMove = true;
         else if (c === 'n') { if (items.length) return pick('new'); }
         else if (c === 'e') { if (items.length || ws()) openFolder(items.length ? items[cur].path : ws().path); }   // nothing listed: workspace
+        else if (c === 't') { if (items.length || ws()) { remember(); return { kind: 'shell', path: items.length ? items[cur].path : ws().path }; } }
         else if (c === 's') return settings();
         break;
       default:

@@ -38,6 +38,7 @@ The menu opens on a **Search** field under the workspace path. Type to filter (c
 | `Ctrl+Enter` or `n` | list | Start a new session (`claude`). `Ctrl+Enter` needs a terminal that tells it from `Enter`; `n` always works. |
 | `m` | list | Move the project to another location (a full path, or just a new name to rename it in place). Its folder and all its Claude sessions move together, so `claude --resume` keeps working. Asks `[y/N]` first; refused while Claude is running. A `.bak` of `~/.claude.json` and `history.jsonl` is kept first. Across drives the folder is copied, then the original deleted. |
 | `e` | list | Explore: open the folder in the file manager (nothing listed: the workspace). |
+| `t` | list | Terminal: leave the menu and land in the folder, in the shell you started Clodr from (PowerShell, cmd, bash, zsh, fish, ...). `exit` returns to Clodr. Nothing listed: the workspace. |
 | `d` | list | Delete the folder and its Claude sessions after a red `[y/N]` (only `y` confirms). |
 | `Ctrl+N` | search / list | New project: asks for a name, creates that folder in the current workspace, offers `git init`, then starts Claude. `Esc` at the name prompt goes back. |
 | `Ctrl+S` or `s` | search / list | Settings. |
@@ -58,7 +59,7 @@ Config lives in `%APPDATA%\clodr\config.json` (Windows) or `~/.config/clodr/conf
 
 `Enter` on a project that has sessions opens its session list, newest first, with name, age, size, estimated cost and id. The cost is what the session's API calls (subagents included) would cost at Claude API list prices; on a Pro or Max plan it is not what you were charged. The project's total sits next to the folder path at the top, and a line under the key hints gives the date of the pricing used.
 
-`↑`/`↓` move, `Enter` resumes the highlighted session (`claude --resume <id>`), `n` starts a new one (`claude`), `e` explores the folder, `d` deletes the highlighted session after a `y/N` (its subagent transcripts and file edit history go with it; a running session is refused), `Esc` or `Backspace` goes back.
+`↑`/`↓` move, `Enter` resumes the highlighted session (`claude --resume <id>`), `n` starts a new one (`claude`), `e` explores the folder, `t` opens a shell in the folder (`exit` returns to the list), `d` deletes the highlighted session after a `y/N` (its subagent transcripts and file edit history go with it; a running session is refused), `Esc` or `Backspace` goes back.
 
 ### Tabs
 
@@ -94,4 +95,4 @@ Headless: a scripted terminal feeds keys to the real screens and frames are asse
 
 ## Code
 
-`bin/clodr.js` (CLI), `src/` (core: config, sessions, cleanup categories, move), `src/ui/` (screens and shared drawing helpers), `test/`.
+`bin/clodr.js` (CLI), `src/` (core: config, sessions, cleanup categories, move, shell), `src/ui/` (screens and shared drawing helpers), `test/`.

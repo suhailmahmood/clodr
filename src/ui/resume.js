@@ -6,7 +6,7 @@ import { runningSessions } from '../cleanup.js';
 import { T, RESET, header, hintLine, rowNumber, fit, step, paint, confirm } from './common.js';
 import { LIVE } from './term.js';
 
-const HINT = '↑/↓ move | Enter resume | n new session | e explore | d delete | Esc/Bksp back | ^C quit';
+const HINT = '↑/↓ move | Enter resume | n new session | e explore | t terminal | d delete | Esc back | ^C quit';
 const AGE_W = 14;        // "59 minutes ago"
 const SIZE_W = 9;        // "1023.9 KB"
 const COST_W = 9;        // "$1,234.56"
@@ -17,7 +17,7 @@ const clip = (s, width) => (s.length > width ? `${s.slice(0, Math.max(0, width -
 
 /**
  * Session picker for one folder: newest first, three rows each.
- * Resolves to {id} (resume it) | {id:null} (new session) | null (back, or the last session was deleted).
+ * Resolves to {id} (resume it) | {id:null} (new session) | {shell:true} (open a shell in dir) | null (back, or the last session was deleted).
  * `d` deletes the highlighted session after a y/N; a session that is running is refused.
  * `status` is shown in the hint line until the first key.
  * @param {object} term
@@ -79,6 +79,7 @@ export async function showResume(term, { dir, sessions: initial, status: initial
       case 'escape': case 'backspace': return null;
       case 'char':
         if (c === 'n') return { id: null };
+        if (c === 't') return { shell: true };
         if (c === 'e') openFolder(dir);
         else if (c === 'd') {
           status = await deleteCurrent();
